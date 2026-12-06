@@ -1,40 +1,43 @@
 #!/usr/bin/env python3
-"""Write a one-sentence Moon restaurant review to entry.txt."""
+"""Emit the Moon restaurant review entry."""
 
 import os
 import sys
+from pathlib import Path
 
 SENTENCE = (
-    "Four stars: the crater terrace is silent for want of air, "
-    "the soup comes tethered against low gravity, "
-    "and my only complaint is the regolith floor keeping every footprint "
-    "because no wind, and no broom, ever cleans history."
+    "Order the tasting menu, but read the bill "
+    "before inhaling: oxygen is charged by the breath, "
+    "so I spent dessert breathing shallow over a soufflé "
+    "swelling beautifully in one-sixth gravity, still "
+    "deciding if it earned the air it cost to eat."
 )
+
+TERMINATORS = ".!?"
+MAX_CHARS = 240
 
 
 def validate(sentence: str) -> None:
-    if not sentence:
-        raise ValueError("sentence must not be empty")
-    if not 1 <= len(sentence) <= 240:
-        raise ValueError(f"sentence length must be 1-240 characters, got {len(sentence)}")
-    if sentence != sentence.strip():
-        raise ValueError("sentence must not have leading or trailing whitespace")
+    if sentence == "":
+        raise ValueError("empty sentence")
+    if len(sentence) > MAX_CHARS:
+        raise ValueError(f"sentence too long: {len(sentence)} chars")
     if "\n" in sentence or "\r" in sentence:
-        raise ValueError("sentence must be a single line")
-    terminators = [ch for ch in sentence if ch in ".!?"]
-    if len(terminators) != 1:
-        raise ValueError("sentence must contain exactly one sentence terminator")
-    if sentence[-1] not in ".!?":
-        raise ValueError("sentence must end with a sentence terminator")
+        raise ValueError("sentence must not contain a newline")
+    if sentence.strip() != sentence:
+        raise ValueError("sentence must not have edge whitespace")
+    found = [c for c in sentence if c in TERMINATORS]
+    if len(found) != 1:
+        raise ValueError("sentence needs exactly one terminator")
+    if sentence[-1] not in TERMINATORS:
+        raise ValueError("sentence must end with its terminator")
 
 
 def main() -> int:
     validate(SENTENCE)
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(output_dir, exist_ok=True)
-    output_path = os.path.join(output_dir, "entry.txt")
-    with open(output_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(SENTENCE + "\n")
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(SENTENCE + "\n", encoding="utf-8")
     return 0
 
 
