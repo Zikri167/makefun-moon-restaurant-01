@@ -1,43 +1,42 @@
 #!/usr/bin/env python3
-"""Emit the Moon restaurant review entry."""
+"""Write the one-sentence Moon restaurant review to entry.txt."""
 
 import os
 import sys
 from pathlib import Path
 
-SENTENCE = (
-    "Order the tasting menu, but read the bill "
-    "before inhaling: oxygen is charged by the breath, "
-    "so I spent dessert breathing shallow over a soufflé "
-    "swelling beautifully in one-sixth gravity, still "
-    "deciding if it earned the air it cost to eat."
+REVIEW = (
+    "Order the tasting menu, but read the bill before inhaling: "
+    "oxygen is billed by the breath, so I finished dessert "
+    "breathing shallow over a soufflé swelling in one-sixth gravity, "
+    "still weighing whether it earned the exhale."
 )
 
-TERMINATORS = ".!?"
-MAX_CHARS = 240
+END_MARKS = ".!?"
+LIMIT = 240
 
 
-def validate(sentence: str) -> None:
-    if sentence == "":
-        raise ValueError("empty sentence")
-    if len(sentence) > MAX_CHARS:
-        raise ValueError(f"sentence too long: {len(sentence)} chars")
-    if "\n" in sentence or "\r" in sentence:
-        raise ValueError("sentence must not contain a newline")
-    if sentence.strip() != sentence:
-        raise ValueError("sentence must not have edge whitespace")
-    found = [c for c in sentence if c in TERMINATORS]
-    if len(found) != 1:
-        raise ValueError("sentence needs exactly one terminator")
-    if sentence[-1] not in TERMINATORS:
-        raise ValueError("sentence must end with its terminator")
+def check(text):
+    if not text:
+        raise ValueError("review is empty")
+    if len(text) > LIMIT:
+        raise ValueError("review exceeds 240 characters")
+    if "\n" in text or "\r" in text:
+        raise ValueError("review contains a line break")
+    if text != text.strip():
+        raise ValueError("review has leading or trailing space")
+    marks = [ch for ch in text if ch in END_MARKS]
+    if len(marks) != 1:
+        raise ValueError("review must have exactly one end mark")
+    if text[-1] not in END_MARKS:
+        raise ValueError("review must end with its end mark")
 
 
-def main() -> int:
-    validate(SENTENCE)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(SENTENCE + "\n", encoding="utf-8")
+def main():
+    check(REVIEW)
+    target_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    (target_dir / "entry.txt").write_text(REVIEW + "\n", encoding="utf-8")
     return 0
 
 
